@@ -1,7 +1,7 @@
-// Training Tracker v12.0.0 – muscle planner and interval coverage.
+// Training Tracker v12.1.0 – personal welcome screen.
 const scope=self.registration.scope;
 const family='training-tracker-'+scope+'-';
-const cacheName=family+'v12.0.0';
+const cacheName=family+'v12.1.0';
 const assets=['./','./index.html','./manifest.json','./icon-180.png','./icon-192.png','./icon-512.png'].map(path=>new URL(path,scope).href);
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(cacheName);
