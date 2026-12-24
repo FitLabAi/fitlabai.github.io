@@ -1,7 +1,7 @@
-// Training Tracker v12.1.0 – personal welcome screen.
+// Training Tracker v13.0.0 – daily dashboard, live training and recovery.
 const scope=self.registration.scope;
 const family='training-tracker-'+scope+'-';
-const cacheName=family+'v12.1.0';
+const cacheName=family+'v13.0.0';
 const assets=['./','./index.html','./manifest.json','./icon-180.png','./icon-192.png','./icon-512.png'].map(path=>new URL(path,scope).href);
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(cacheName);
@@ -9,7 +9,19 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
  await self.skipWaiting();
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
- for(const key of await caches.keys())if(key.startsWith(family)&&key!==cacheName)await caches.delete(key);
+ const current=await caches.open(cacheName);
+ for(const key of await caches.keys())if(key.startsWith(family)&&key!==cacheName){
+  // Keep complete, previously cached videos available across app updates.
+  try{
+   const previous=await caches.open(key);
+   for(const req of await previous.keys()){
+    if(!req.url.startsWith(scope)||!/^[a-zA-Z0-9_-]+\.mp4$/.test(req.url.slice(scope.length)))continue;
+    const res=await previous.match(req);
+    if(res&&isVideo(res)&&!(await current.match(req)))await current.put(req,res)
+   }
+   await caches.delete(key)
+  }catch{}
+ }
  await self.clients.claim();
 })()));
 function isVideo(res){return res.status===200&&/^video\/mp4(?:\s*;|$)/i.test(res.headers.get('content-type')||'')}
